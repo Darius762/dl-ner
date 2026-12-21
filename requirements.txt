@@ -1,0 +1,11 @@
+torch>=2.2
+transformers>=4.44
+datasets>=2.20
+evaluate>=0.4
+accelerate>=0.33
+seqeval>=1.2.2
+pandas>=2.0
+numpy>=1.26
+matplotlib>=3.8
+pytest>=8.0
+ipykernel>=6.29

@@ -1,0 +1,38 @@
+# data
+data/*
+!data/.gitkeep
+
+# models and checkpoints
+models/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+runs/
+wandb/
+outputs/
+
+# secrets
+.env
+
+# private notes and assistant config
+private/
+CLAUDE.md
+.claude/
+
+# python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# notebooks
+.ipynb_checkpoints/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
