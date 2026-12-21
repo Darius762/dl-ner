@@ -9,3 +9,4 @@ numpy>=1.26
 matplotlib>=3.8
 pytest>=8.0
 ipykernel>=6.29
+requests>=2.31

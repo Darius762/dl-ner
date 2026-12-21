@@ -124,6 +124,18 @@ The individual steps are listed below.
    python -m src.ner.evaluate --ablation
    ```
 
+9. LLM zero-shot (extension 2): sends a fixed subset of 300 test sentences (seed 42), 20 sentences per request, to an LLM through an
+   OpenAI-compatible API (Google Gemini by default), with a prompt that only defines the eight entity types (no solved examples).
+   The JSON answer is mapped back to the exact words of each sentence and scored with the same metric; the fine-tuned models are scored
+   on the same subset. Raw responses are cached in `models/llm/<run>/responses.jsonl`, so an interrupted run resumes where it stopped.
+   The API key is read from `.env` (see `.env.example`), never from the code.
+
+   ```powershell
+   python -m src.ner.llm_zero_shot --dry-run
+   python -m src.ner.llm_zero_shot --model gemini-3.5-flash-lite
+   python -m src.ner.llm_zero_shot --model gemini-3.8-flash
+   ```
+
 Further steps will be added as they are implemented.
 
 ## Results
