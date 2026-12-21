@@ -8,7 +8,7 @@ import pandas as pd
 
 
 def load_entity_corpus(csv_path):
-    df = pd.read_csv(csv_path, encoding="latin1", keep_default_na=False)
+    df = pd.read_csv(csv_path, encoding="cp1252", keep_default_na=False)
     sentence_col = df["Sentence #"].where(df["Sentence #"] != "").ffill()
     sentences = []
     for sentence_id, group in df.groupby(sentence_col, sort=False):

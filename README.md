@@ -55,6 +55,12 @@ On Linux or macOS, activate the environment with `source .venv/bin/activate`.
 
 2. Exploratory analysis: run `notebooks/eda.ipynb`. Figures are saved to `docs/figures/`.
 
+3. Subword alignment check: prints one aligned example and, for each split, the number of subtokens per word, the longest sequence and the number of truncated sentences.
+
+   ```powershell
+   python -m src.ner.align --model-name distilbert-base-cased --max-length 128
+   ```
+
 Further steps will be added as they are implemented.
 
 ## Results

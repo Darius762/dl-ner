@@ -17,6 +17,7 @@ CSV_TEXT = (
     ",Zürich,NNP,B-geo\n"
     "Sentence: 2,None,NN,O\n"
     ",of,IN,O\n"
+    ",\x96,:,O\n"
     ",them,PRP,O\n"
     "Sentence: 3,Paris,NNP,B-geo\n"
 )
@@ -26,14 +27,14 @@ def make_sentences(n):
     return [{"id": i, "tokens": [f"w{i}"], "tags": ["O"]} for i in range(n)]
 
 
-def test_load_forward_fill_and_grouping(tmp_path):
+def test_load_forward_fill_grouping_and_cp1252(tmp_path):
     csv_path = tmp_path / "tiny.csv"
     csv_path.write_bytes(CSV_TEXT.encode("latin1"))
     sentences = load_entity_corpus(csv_path)
     assert [s["id"] for s in sentences] == [1, 2, 3]
     assert sentences[0]["tokens"] == ["John", "Smith", "visited", "Zürich"]
     assert sentences[0]["tags"] == ["B-per", "I-per", "O", "B-geo"]
-    assert sentences[1]["tokens"] == ["None", "of", "them"]
+    assert sentences[1]["tokens"] == ["None", "of", "\u2013", "them"]
     assert sentences[2]["tokens"] == ["Paris"]
 
 
