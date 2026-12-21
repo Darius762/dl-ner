@@ -3,6 +3,7 @@ from src.ner.data import (
     deduplicate,
     entity_counts,
     extract_entities,
+    split_fingerprint,
     load_entity_corpus,
     load_splits,
     save_splits,
@@ -95,3 +96,10 @@ def test_save_and_load_roundtrip(tmp_path):
     assert loaded == splits
     assert loaded_label2id == label2id
     assert loaded_id2label == {0: "O"}
+
+
+def test_split_fingerprint_depends_on_ids_and_order():
+    sentences = make_sentences(5)
+    assert split_fingerprint(sentences) == split_fingerprint(make_sentences(5))
+    assert split_fingerprint(sentences) != split_fingerprint(sentences[::-1])
+    assert len(split_fingerprint(sentences)) == 12

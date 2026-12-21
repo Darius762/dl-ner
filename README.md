@@ -47,6 +47,12 @@ On Linux or macOS, activate the environment with `source .venv/bin/activate`.
 
 ## Reproducing the experiments
 
+All trained models can be reproduced on a free Google Colab GPU with
+[`notebooks/train_colab.ipynb`](notebooks/train_colab.ipynb)
+([open in Colab](https://colab.research.google.com/github/Darius762/dl-ner/blob/main/notebooks/train_colab.ipynb)).
+The notebook clones this repository, downloads the dataset from Kaggle, recreates the split, runs the tests and trains every model.
+The individual steps are listed below.
+
 1. Data preparation: loads the CSV, removes duplicate sentences and creates a fixed 80/10/10 sentence-level split in `data/splits/`.
 
    ```powershell
@@ -67,11 +73,12 @@ On Linux or macOS, activate the environment with `source .venv/bin/activate`.
    python -m src.ner.metrics --split val
    ```
 
-5. BiLSTM baseline (word-level, embeddings trained from scratch, softmax output). The best epoch on the validation set is evaluated on the test set;
-   the model is saved to `models/bilstm/` and the scores and configuration to `results/bilstm_softmax.json`.
+5. BiLSTM baselines (word-level, embeddings trained from scratch) with a softmax or a CRF output. The best epoch on the validation set is evaluated on the test set;
+   models are saved to `models/bilstm_softmax/` and `models/bilstm_crf/`, scores and configuration to `results/`.
 
    ```powershell
-   python -m src.ner.baseline --epochs 15 --patience 3 --seed 42
+   python -m src.ner.baseline --epochs 25 --patience 3 --seed 42
+   python -m src.ner.baseline --crf --epochs 25 --patience 3 --seed 42
    ```
 
    For a quick local check on a small subset:

@@ -94,6 +94,7 @@ def train(args):
         fp16=torch.cuda.is_available() and not args.no_fp16,
         push_to_hub=bool(args.hub_model_id),
         hub_model_id=args.hub_model_id or None,
+        hub_strategy="end",
     )
     trainer = Trainer(
         model=model,

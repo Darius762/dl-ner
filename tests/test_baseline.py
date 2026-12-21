@@ -1,3 +1,4 @@
+import pytest
 import torch
 
 from src.ner.align import IGNORE_INDEX
@@ -60,3 +61,34 @@ def test_set_seed_makes_initialization_reproducible():
     set_seed(42)
     second = BiLSTMTagger(10, 3, 8, 6).classifier.weight.clone()
     assert torch.equal(first, second)
+
+
+def test_crf_loss_is_positive_and_ignores_padding():
+    set_seed(0)
+    model = BiLSTMTagger(vocab_size=10, num_labels=3, embedding_dim=8, hidden_dim=6, use_crf=True).eval()
+    input_ids, labels, lengths = collate([([2, 3, 4], [1, 2, 0]), ([5], [1])])
+    loss = model.loss(input_ids, lengths, labels)
+    assert loss.item() > 0
+    single_ids, single_labels, single_lengths = collate([([5], [1])])
+    both = model.crf(model(input_ids, lengths), labels.masked_fill(labels == IGNORE_INDEX, 0), labels != IGNORE_INDEX)
+    alone = model.crf(model(single_ids, single_lengths), single_labels, single_labels != IGNORE_INDEX)
+    first = model.crf(model(input_ids[:1], lengths[:1]), labels[:1], labels[:1] != IGNORE_INDEX)
+    assert both.item() == pytest.approx((first.item() + alone.item()) / 2, abs=1e-5)
+
+
+def test_crf_decode_matches_crf_viterbi_and_lengths():
+    set_seed(1)
+    model = BiLSTMTagger(vocab_size=10, num_labels=3, embedding_dim=8, hidden_dim=6, use_crf=True).eval()
+    input_ids, _, lengths = collate([([2, 3, 4], [0, 0, 0]), ([5, 6], [0, 0])])
+    paths = model.decode(input_ids, lengths)
+    assert [len(p) for p in paths] == [3, 2]
+    mask = torch.tensor([[True, True, True], [True, True, False]])
+    assert paths == model.crf.decode(model(input_ids, lengths), mask)
+
+
+def test_softmax_and_crf_predict_one_tag_per_word():
+    vocab = build_vocab(SENTENCES, min_freq=1)
+    for use_crf in [False, True]:
+        model = BiLSTMTagger(len(vocab), len(LABEL2ID), embedding_dim=8, hidden_dim=6, use_crf=use_crf)
+        predictions = predict(model, SENTENCES, vocab, LABEL2ID, ID2LABEL, batch_size=2, device=torch.device("cpu"))
+        assert [len(p) for p in predictions] == [3, 2]

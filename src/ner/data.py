@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 import random
 from collections import Counter
@@ -78,6 +79,10 @@ def load_splits(split_dir):
     return splits, label2id, id2label
 
 
+def split_fingerprint(sentences):
+    return hashlib.md5(",".join(str(s["id"]) for s in sentences).encode()).hexdigest()[:12]
+
+
 def entity_counts(sentences):
     return Counter(tag[2:] for sentence in sentences for tag in sentence["tags"] if tag.startswith("B-"))
 
@@ -134,7 +139,7 @@ def main():
 
     print(f"{len(label2id)} labels: {list(label2id)}")
     for name, part in splits.items():
-        print(name, json.dumps(summary(part)))
+        print(name, split_fingerprint(part), json.dumps(summary(part)))
     print(f"saved to {args.out_dir}")
 
 
