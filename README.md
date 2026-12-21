@@ -80,6 +80,19 @@ On Linux or macOS, activate the environment with `source .venv/bin/activate`.
    python -m src.ner.baseline --max-train-sentences 200 --max-eval-sentences 200 --epochs 1 --output-dir models/smoke/bilstm --results-dir models/smoke --run-name bilstm_smoke
    ```
 
+6. Transformer + softmax: fine-tunes `distilbert-base-cased` with the Hugging Face `Trainer` (best epoch selected on validation micro F1).
+   Requires a GPU for the full run (Google Colab T4); add `--hub-model-id <user>/<name>` to upload the model to the Hugging Face Hub.
+
+   ```powershell
+   python -m src.ner.train --model-name distilbert-base-cased --epochs 3 --batch-size 16 --lr 5e-5 --seed 42
+   ```
+
+   Quick local check:
+
+   ```powershell
+   python -m src.ner.train --max-train-sentences 200 --max-eval-sentences 200 --epochs 1 --output-dir models/smoke/distilbert --results-dir models/smoke --run-name distilbert_smoke
+   ```
+
 Further steps will be added as they are implemented.
 
 ## Results
