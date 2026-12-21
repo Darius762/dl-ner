@@ -61,6 +61,12 @@ On Linux or macOS, activate the environment with `source .venv/bin/activate`.
    python -m src.ner.align --model-name distilbert-base-cased --max-length 128
    ```
 
+4. Metrics sanity check: entity-level scores (seqeval) of a most-frequent-tag-per-word baseline on the validation set.
+
+   ```powershell
+   python -m src.ner.metrics --split val
+   ```
+
 Further steps will be added as they are implemented.
 
 ## Results
