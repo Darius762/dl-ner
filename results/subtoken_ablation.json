@@ -1,0 +1,40 @@
+[
+  {
+    "model_id": "dariurs/dl-ner-distilbert-softmax",
+    "word_level_first_subtoken": {
+      "f1": 0.8516857962697274,
+      "precision": 0.846373195508822,
+      "recall": 0.8570655116404982,
+      "macro_f1": 0.6624999042045692,
+      "token_accuracy": 0.9753023710490503
+    },
+    "subtoken_level_all_subtokens": {
+      "f1": 0.7128721317069009,
+      "precision": 0.675913943707538,
+      "recall": 0.7541057570835589,
+      "macro_f1": 0.5707541962711731,
+      "token_accuracy": 0.952408314180074,
+      "units": 120084
+    },
+    "word_count": 104342
+  },
+  {
+    "model_id": "dariurs/dl-ner-bert-softmax",
+    "word_level_first_subtoken": {
+      "f1": 0.8543453851336178,
+      "precision": 0.8504873468657784,
+      "recall": 0.8582385850929435,
+      "macro_f1": 0.6585680354460516,
+      "token_accuracy": 0.9756761419179237
+    },
+    "subtoken_level_all_subtokens": {
+      "f1": 0.7251749734888653,
+      "precision": 0.6842231649723846,
+      "recall": 0.7713409131925645,
+      "macro_f1": 0.5708993250269323,
+      "token_accuracy": 0.9576962792711768,
+      "units": 120084
+    },
+    "word_count": 104342
+  }
+]

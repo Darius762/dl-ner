@@ -113,11 +113,34 @@ The individual steps are listed below.
    python -m src.ner.model_crf --max-train-sentences 200 --max-eval-sentences 200 --epochs 1 --output-dir models/smoke/distilbert_crf --results-dir models/smoke --run-name distilbert_crf_smoke
    ```
 
+8. Evaluation and error analysis: compares all models on the same test set using the saved predictions in `models/<run>/test_predictions.json`
+   (download `colab_outputs.zip` from the Colab notebook and unzip it in the repository root). Writes the comparison tables to `results/`
+   (`comparison.md`, `comparison.csv`, `per_class_f1.csv`, `error_breakdown.csv`, `error_examples.md`) and the figures to `docs/figures/`.
+   `--ablation` also reloads the two softmax Transformers from the Hugging Face Hub and scores them at word level (first subtoken)
+   and at subtoken level (all subtokens), saved in `results/subtoken_ablation.json` (about 8 minutes on CPU).
+
+   ```powershell
+   python -m src.ner.evaluate
+   python -m src.ner.evaluate --ablation
+   ```
+
 Further steps will be added as they are implemented.
 
 ## Results
 
-To be completed.
+Test set (4,758 sentences), entity-level micro F1 (seqeval, conlleval mode), seed 42. Full tables in [`results/comparison.md`](results/comparison.md).
+
+| Model | Precision | Recall | F1 | Macro F1 | Invalid BIO transitions |
+|---|---|---|---|---|---|
+| Lookup (most frequent tag) | 0.6891 | 0.7294 | 0.7087 | 0.5698 | 1257 |
+| BiLSTM + softmax | 0.8360 | 0.8351 | 0.8356 | 0.6354 | 262 |
+| BiLSTM + CRF | 0.8539 | 0.8449 | 0.8494 | 0.6519 | 0 |
+| DistilBERT + softmax | 0.8463 | 0.8570 | 0.8516 | 0.6624 | 188 |
+| DistilBERT + CRF | 0.8653 | 0.8577 | 0.8615 | 0.6783 | 0 |
+| BERT-base + softmax | 0.8505 | 0.8584 | 0.8544 | 0.6586 | 197 |
+| BERT-base + CRF | 0.8661 | 0.8592 | **0.8627** | **0.6894** | 0 |
+
+![Softmax vs CRF](docs/figures/softmax_vs_crf_f1.png)
 
 ## Dashboard
 

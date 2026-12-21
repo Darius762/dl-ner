@@ -1,0 +1,8 @@
+model,correct,type,boundary,type_boundary,missed,spurious,errors
+Lookup (most frequent tag),7752,576,1071,344,1339,294,3624
+BiLSTM + softmax,9209,614,521,232,506,279,2152
+BiLSTM + CRF,9363,637,491,210,381,284,2003
+DistilBERT + softmax,9467,627,487,204,297,268,1883
+DistilBERT + CRF,9505,658,470,193,256,214,1791
+BERT-base + softmax,9475,603,493,196,315,246,1853
+BERT-base + CRF,9522,666,463,181,250,224,1784
