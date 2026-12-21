@@ -47,7 +47,15 @@ On Linux or macOS, activate the environment with `source .venv/bin/activate`.
 
 ## Reproducing the experiments
 
-To be completed.
+1. Data preparation: loads the CSV, removes duplicate sentences and creates a fixed 80/10/10 sentence-level split in `data/splits/`.
+
+   ```powershell
+   python -m src.ner.data --csv data/ner_dataset.csv --seed 42
+   ```
+
+2. Exploratory analysis: run `notebooks/eda.ipynb`. Figures are saved to `docs/figures/`.
+
+Further steps will be added as they are implemented.
 
 ## Results
 
