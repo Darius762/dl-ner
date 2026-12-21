@@ -44,6 +44,15 @@ def tokenize_and_align(sentences, tokenizer, label2id, max_length=128, label_all
     return encodings
 
 
+def word_start_mask(word_ids):
+    mask = []
+    previous = None
+    for word_id in word_ids:
+        mask.append(word_id is not None and word_id != previous)
+        previous = word_id
+    return mask
+
+
 def word_predictions(word_ids, subtoken_predictions, num_words, fallback):
     predictions = [fallback] * num_words
     previous = None

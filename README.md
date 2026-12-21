@@ -93,6 +93,19 @@ On Linux or macOS, activate the environment with `source .venv/bin/activate`.
    python -m src.ner.train --max-train-sentences 200 --max-eval-sentences 200 --epochs 1 --output-dir models/smoke/distilbert --results-dir models/smoke --run-name distilbert_smoke
    ```
 
+7. Transformer + CRF: the same encoder with a linear-chain CRF layer (implemented in `src/ner/crf.py`) over the first subtoken of every word.
+   The test set is decoded with plain Viterbi and with BIO-constrained Viterbi; the learned transition matrix is saved in the results file.
+
+   ```powershell
+   python -m src.ner.model_crf --model-name distilbert-base-cased --epochs 3 --batch-size 16 --lr 5e-5 --seed 42
+   ```
+
+   Quick local check:
+
+   ```powershell
+   python -m src.ner.model_crf --max-train-sentences 200 --max-eval-sentences 200 --epochs 1 --output-dir models/smoke/distilbert_crf --results-dir models/smoke --run-name distilbert_crf_smoke
+   ```
+
 Further steps will be added as they are implemented.
 
 ## Results

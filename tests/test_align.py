@@ -1,6 +1,6 @@
 import pytest
 
-from src.ner.align import IGNORE_INDEX, align_labels, tokenize_and_align, word_predictions
+from src.ner.align import IGNORE_INDEX, align_labels, tokenize_and_align, word_predictions, word_start_mask
 
 LABEL2ID = {"O": 0, "B-geo": 1, "B-per": 2, "I-per": 3}
 
@@ -13,6 +13,13 @@ def test_align_labels_first_subtoken_only():
 def test_align_labels_all_subtokens():
     word_ids = [None, 0, 1, 1, None]
     assert align_labels(word_ids, [2, 3], label_all_subtokens=True) == [IGNORE_INDEX, 2, 3, 3, IGNORE_INDEX]
+
+
+def test_word_start_mask_matches_aligned_labels():
+    word_ids = [None, 0, 1, 1, 1, 2, None]
+    assert word_start_mask(word_ids) == [False, True, True, False, False, True, False]
+    labels = align_labels(word_ids, [2, 3, 0])
+    assert word_start_mask(word_ids) == [label != IGNORE_INDEX for label in labels]
 
 
 def test_word_predictions_takes_first_subtoken():
