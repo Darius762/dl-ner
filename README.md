@@ -67,6 +67,19 @@ On Linux or macOS, activate the environment with `source .venv/bin/activate`.
    python -m src.ner.metrics --split val
    ```
 
+5. BiLSTM baseline (word-level, embeddings trained from scratch, softmax output). The best epoch on the validation set is evaluated on the test set;
+   the model is saved to `models/bilstm/` and the scores and configuration to `results/bilstm_softmax.json`.
+
+   ```powershell
+   python -m src.ner.baseline --epochs 15 --patience 3 --seed 42
+   ```
+
+   For a quick local check on a small subset:
+
+   ```powershell
+   python -m src.ner.baseline --max-train-sentences 200 --max-eval-sentences 200 --epochs 1 --output-dir models/smoke/bilstm --results-dir models/smoke --run-name bilstm_smoke
+   ```
+
 Further steps will be added as they are implemented.
 
 ## Results
