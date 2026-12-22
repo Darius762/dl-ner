@@ -170,12 +170,11 @@ def plot_per_class(per_class, path):
     plt.close(fig)
 
 
-def transitions_figure(crf, title):
+def transitions_figure(crf, title, figsize=(8, 7)):
     labels = crf["labels"]
     matrix = np.array(crf["transitions"])
-    limit = np.abs(matrix).max()
-    fig, ax = plt.subplots(figsize=(8, 7))
-    image = ax.imshow(matrix, cmap="RdBu", norm=TwoSlopeNorm(vcenter=0, vmin=-limit, vmax=limit))
+    fig, ax = plt.subplots(figsize=figsize)
+    image = ax.imshow(matrix, cmap="RdBu", norm=TwoSlopeNorm(vcenter=0, vmin=min(matrix.min(), -1e-6), vmax=max(matrix.max(), 1e-6)))
     ax.set_xticks(range(len(labels)), labels, rotation=90)
     ax.set_yticks(range(len(labels)), labels)
     ax.set_xlabel("to label")

@@ -1,0 +1,24 @@
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f6f9"
+textColor = "#191919"
+linkColor = "#257de0"
+borderColor = "#e5e5e5"
+dataframeBorderColor = "#e5e5e5"
+dataframeHeaderBackgroundColor = "#f4f6f9"
+showWidgetBorder = true
+baseRadius = "0.5rem"
+blueColor = "#257de0"
+orangeColor = "#f47230"
+greenColor = "#00b894"
+metricValueFontSize = "1.9rem"
+metricValueFontWeight = 600
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
