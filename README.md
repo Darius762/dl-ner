@@ -154,6 +154,16 @@ Test set (4,758 sentences), entity-level micro F1 (seqeval, conlleval mode), see
 
 ![Softmax vs CRF](docs/figures/softmax_vs_crf_f1.png)
 
+LLM zero-shot (extension 2), on a fixed subset of 300 test sentences (seed 42), compared with the fine-tuned models on the same sentences:
+
+| Model | F1 | Macro F1 |
+|---|---|---|
+| Lookup (most frequent tag) | 0.7125 | 0.4976 |
+| Gemini 3.5 Flash-Lite, zero-shot | 0.6759 | 0.5387 |
+| Gemini 3.8 Flash, zero-shot | 0.7207 | 0.5672 |
+| BiLSTM + CRF | 0.8447 | 0.5971 |
+| DistilBERT + CRF | 0.8515 | 0.6010 |
+
 ## Dashboard
 
 To be completed.
