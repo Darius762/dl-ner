@@ -6,6 +6,24 @@ The task is to identify and classify named entities (persons, organizations, loc
 The main model is a Transformer token classifier with a Conditional Random Field (CRF) layer on top,
 compared against a BiLSTM baseline, a Transformer with a softmax head, and a zero-shot Large Language Model.
 
+## Documents and links
+
+| | |
+|---|---|
+| Technical report | [`docs/report_DL_Diculescu_Darius.pdf`](docs/report_DL_Diculescu_Darius.pdf) (Word source: [`docs/report.docx`](docs/report.docx)) |
+| Presentation (15 min) | [`docs/presentation_DL_Diculescu_Darius.pptx`](docs/presentation_DL_Diculescu_Darius.pptx) |
+| Training notebook | [`notebooks/train_colab.ipynb`](notebooks/train_colab.ipynb), [open in Colab](https://colab.research.google.com/github/Darius762/dl-ner/blob/main/notebooks/train_colab.ipynb) |
+| Results notebook | [`notebooks/results.ipynb`](notebooks/results.ipynb), [open in Colab](https://colab.research.google.com/github/Darius762/dl-ner/blob/main/notebooks/results.ipynb) |
+| Trained models | [huggingface.co/dariurs](https://huggingface.co/dariurs) |
+
+Main findings on the test set (4,758 sentences, entity-level micro F1):
+
+- Pre-training gives the largest gain: DistilBERT + softmax reaches 0.852, against 0.836 for a BiLSTM trained from scratch and 0.709 for a lookup baseline.
+- The CRF layer improves every encoder (+1.4, +1.0 and +0.8 F1 points for BiLSTM, DistilBERT and BERT-base) and removes all invalid BIO sequences (188 to 262 with softmax, 0 with a CRF).
+- BERT-base + CRF is the best model (0.863), only 0.1 points above DistilBERT + CRF (0.862), which trains in half the time.
+- Scoring every subtoken instead of the first subtoken of each word would lower F1 from 0.852 to 0.713.
+- Zero-shot Gemini models reach 0.676 and 0.721 F1 on a 300-sentence subset, far below the fine-tuned models (0.852 on the same sentences).
+
 ## Extensions
 
 1. A CRF layer over the Transformer outputs, enforcing valid label sequences.
@@ -24,9 +42,10 @@ The file `ner_dataset.csv` must be placed in `data/`. It is not included in this
 src/ner/        source code (one module per step, each runnable with python -m src.ner.<module>)
 tests/          unit tests (pytest)
 notebooks/      exploratory analysis, Colab training, results
-app/            web dashboard
+app/            web dashboard (Streamlit)
 results/        result tables and run configurations
-docs/figures/   figures used in the report and the presentation
+docs/           report and presentation
+docs/figures/   figures used in the report, the presentation and the dashboard
 data/           dataset (not tracked)
 models/         local model checkpoints (not tracked)
 ```
@@ -44,6 +63,12 @@ pytest -v
 ```
 
 On Linux or macOS, activate the environment with `source .venv/bin/activate`.
+
+The test suite (76 tests) covers data loading and splitting, subword alignment, the metrics (checked against seqeval),
+the CRF (forward algorithm and Viterbi checked against exhaustive enumeration), the LLM answer parsing and the prediction helpers.
+Training itself is not unit-tested; every module has a quick local check on a small subset instead (see below).
+
+For the LLM experiment, copy `.env.example` to `.env` and set `GEMINI_API_KEY` (a free key from Google AI Studio is enough).
 
 ## Reproducing the experiments
 
@@ -92,6 +117,7 @@ The individual steps are listed below.
 
    ```powershell
    python -m src.ner.train --model-name distilbert-base-cased --epochs 3 --batch-size 16 --lr 5e-5 --seed 42
+   python -m src.ner.train --model-name bert-base-cased --epochs 3 --batch-size 16 --lr 5e-5 --seed 42
    ```
 
    Quick local check:
@@ -105,6 +131,7 @@ The individual steps are listed below.
 
    ```powershell
    python -m src.ner.model_crf --model-name distilbert-base-cased --epochs 3 --batch-size 16 --lr 5e-5 --seed 42
+   python -m src.ner.model_crf --model-name bert-base-cased --epochs 3 --batch-size 16 --lr 5e-5 --seed 42
    ```
 
    Quick local check:
@@ -138,7 +165,17 @@ The individual steps are listed below.
    python -m src.ner.llm_zero_shot --model gemini-3.8-flash
    ```
 
-Further steps will be added as they are implemented.
+10. Dashboard and command-line tagging: see [Dashboard](#dashboard).
+
+Training times on a Colab T4: BiLSTM 7 min (softmax) and 26 min (CRF), DistilBERT 5 and 11 min, BERT-base 10 and 16 min.
+The trained Transformer models are published on the Hugging Face Hub, so the ablation in step 8 and the dashboard use them without retraining:
+
+| Model | Hugging Face Hub | Test F1 |
+|---|---|---|
+| DistilBERT + softmax | [dariurs/dl-ner-distilbert-softmax](https://huggingface.co/dariurs/dl-ner-distilbert-softmax) | 0.8516 |
+| DistilBERT + CRF | [dariurs/dl-ner-distilbert-crf](https://huggingface.co/dariurs/dl-ner-distilbert-crf) | 0.8615 |
+| BERT-base + softmax | [dariurs/dl-ner-bert-softmax](https://huggingface.co/dariurs/dl-ner-bert-softmax) | 0.8544 |
+| BERT-base + CRF | [dariurs/dl-ner-bert-crf](https://huggingface.co/dariurs/dl-ner-bert-crf) | 0.8627 |
 
 ## Results
 
@@ -173,6 +210,8 @@ LLM zero-shot (extension 2), on a fixed subset of 300 test sentences (seed 42), 
 
 ## Dashboard
 
+![Dashboard demo tab](docs/figures/dashboard_demo.png)
+
 An interactive Streamlit dashboard (`app/dashboard.py`) with four tabs:
 
 - **Demo**: type a sentence and compare the entities found by several models (colored by type; entities that start with an `I-` tag, i.e. invalid BIO sequences, are marked).
@@ -199,3 +238,8 @@ python -m src.ner.predict "Angela Merkel visited Paris on Monday." --model "Dist
 - J. Devlin, M.-W. Chang, K. Lee, K. Toutanova. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. NAACL, 2019.
 - J. Lafferty, A. McCallum, F. Pereira. Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data. ICML, 2001.
 - G. Lample, M. Ballesteros, S. Subramanian, K. Kawakami, C. Dyer. Neural Architectures for Named Entity Recognition. NAACL, 2016.
+- Z. Huang, W. Xu, K. Yu. Bidirectional LSTM-CRF Models for Sequence Tagging. arXiv:1508.01991, 2015.
+- V. Sanh, L. Debut, J. Chaumond, T. Wolf. DistilBERT, a distilled version of BERT. arXiv:1910.01108, 2019.
+- H. Nakayama. seqeval: A Python framework for sequence labeling evaluation. https://github.com/chakki-works/seqeval
+
+The full list of references is in the report.
