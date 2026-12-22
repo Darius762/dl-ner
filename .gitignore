@@ -39,3 +39,6 @@ Thumbs.db
 
 # downloaded archives
 *.zip
+
+# office lock files
+~$*
