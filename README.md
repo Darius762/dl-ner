@@ -173,7 +173,24 @@ LLM zero-shot (extension 2), on a fixed subset of 300 test sentences (seed 42), 
 
 ## Dashboard
 
-To be completed.
+An interactive Streamlit dashboard (`app/dashboard.py`) with four tabs:
+
+- **Demo**: type a sentence and compare the entities found by several models (colored by type; entities that start with an `I-` tag, i.e. invalid BIO sequences, are marked).
+  The Transformer models are downloaded from the Hugging Face Hub the first time they are used.
+- **Results**: the comparison tables and figures, including the LLM zero-shot comparison.
+- **Error analysis**: error types, the type confusion matrix and a browser of test sentences (gold vs softmax vs CRF),
+  e.g. the sentences where the softmax model produced an invalid sequence. The browser needs `data/splits/` and the saved test predictions.
+- **CRF transitions**: the learned transition matrix of each CRF model.
+
+```powershell
+streamlit run app/dashboard.py
+```
+
+A single sentence can also be tagged from the command line:
+
+```powershell
+python -m src.ner.predict "Angela Merkel visited Paris on Monday." --model "DistilBERT + CRF"
+```
 
 ## References
 

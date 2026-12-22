@@ -170,7 +170,7 @@ def plot_per_class(per_class, path):
     plt.close(fig)
 
 
-def plot_transitions(crf, title, path):
+def transitions_figure(crf, title):
     labels = crf["labels"]
     matrix = np.array(crf["transitions"])
     limit = np.abs(matrix).max()
@@ -183,6 +183,11 @@ def plot_transitions(crf, title, path):
     ax.spines[:].set_visible(False)
     fig.colorbar(image, ax=ax, fraction=0.04, pad=0.02, label="transition score")
     ax.set_title(title)
+    return fig
+
+
+def plot_transitions(crf, title, path):
+    fig = transitions_figure(crf, title)
     fig.savefig(path, dpi=200, bbox_inches="tight")
     plt.close(fig)
 
