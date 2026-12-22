@@ -228,6 +228,91 @@ def plot_errors(breakdown, path):
     plt.close(fig)
 
 
+def config_table(results):
+    rows = {}
+    for run, result in results.items():
+        config = result.get("config", {})
+        if "epochs" not in config:
+            continue
+        is_crf = run.endswith("_crf")
+        rows[RUNS[run]] = {
+            "encoder": config.get("model_name", f"BiLSTM ({config.get('embedding_dim')}d emb, {config.get('hidden_dim')} hidden)"),
+            "output": "CRF" if is_crf else "softmax",
+            "max epochs": config["epochs"],
+            "best epoch": result.get("best_epoch", config["epochs"]),
+            "batch": config["batch_size"],
+            "lr": config["lr"],
+            "CRF lr": config.get("crf_lr") if is_crf else None,
+            "weight decay": config.get("weight_decay", 0.0),
+            "warmup": config.get("warmup_ratio", 0.0),
+            "dropout": config.get("dropout", 0.1),
+            "grad clip": config.get("clip", 1.0 if "model_name" in config else None),
+            "max length": config.get("max_length"),
+            "seed": config["seed"],
+            "HF Hub": config.get("hub_model_id") or "-",
+        }
+    table = pd.DataFrame(rows).T
+    table.index.name = "model"
+    return table
+
+
+def lenient_scores(true_tags, pred_tags):
+    gold = [set(extract_spans(t)) for t in true_tags]
+    pred = [set(extract_spans(p)) for p in pred_tags]
+    n_gold, n_pred = sum(map(len, gold)), sum(map(len, pred))
+    overlaps = lambda a, b: a[0] == b[0] and a[1] < b[2] and b[1] < a[2]
+    matches = {
+        "exact": sum(len(g & p) for g, p in zip(gold, pred)),
+        "untyped": sum(len({s[1:] for s in g} & {s[1:] for s in p}) for g, p in zip(gold, pred)),
+        "overlap": sum(sum(any(overlaps(a, b) for b in p) for a in g) for g, p in zip(gold, pred)),
+    }
+    f1 = lambda tp: 2 * tp / (n_gold + n_pred) if n_gold + n_pred else 0.0
+    return {name: f1(tp) for name, tp in matches.items()}
+
+
+def llm_comparison(test, lookup_pred, predictions, llm_results):
+    indices = llm_results[0]["subset_indices"]
+    assert all(r["subset_indices"] == indices for r in llm_results), "LLM runs use different subsets"
+    gold = [test[i]["tags"] for i in indices]
+    runs = {RUNS["lookup_baseline"]: ([lookup_pred[i] for i in indices], None)}
+    for result in llm_results:
+        rows = load_json(Path(result["config"]["output_dir"]) / "predictions.json")
+        runs[f"{result['model']} (zero-shot)"] = ([row["pred"] for row in rows], result)
+    for run in ["bilstm_crf", "distilbert_softmax", "distilbert_crf", "bert_crf"]:
+        runs[RUNS[run]] = ([predictions[run][i] for i in indices], None)
+    table = {}
+    for name, (pred, result) in runs.items():
+        scores = evaluate_tags(gold, pred)
+        lenient = lenient_scores(gold, pred)
+        table[name] = {
+            "F1": scores["f1"], "macro F1": scores["macro_f1"],
+            "F1 ignoring type": lenient["untyped"], "F1 overlapping span": lenient["overlap"],
+            "tokens": result["usage"].get("total_tokens", 0) if result else float("nan"),
+            "API min": result["api_seconds"] / 60 if result else float("nan"),
+        }
+    table = pd.DataFrame(table).T
+    table.index.name = "model"
+    return table, len(indices)
+
+
+def plot_llm(table, n_sentences, path):
+    data = table.iloc[::-1]
+    colors = [ORANGE if "zero-shot" in name else MUTED if "Lookup" in name else BLUE for name in data.index]
+    fig, ax = plt.subplots(figsize=(7.5, 3.6))
+    bars = ax.barh(data.index, data["F1"], color=colors, height=0.6)
+    ax.bar_label(bars, labels=[f"{v:.3f}" for v in data["F1"]], padding=3, fontsize=9)
+    ax.set_xlim(0.5, 0.92)
+    ax.set_xlabel(f"Entity-level micro F1 on the same {n_sentences} test sentences")
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in [BLUE, ORANGE, MUTED]]
+    ax.legend(handles, ["fine-tuned", "LLM zero-shot", "lookup baseline"], frameon=False, loc="upper center",
+              bbox_to_anchor=(0.4, -0.2), ncols=3)
+    ax.set_title("LLM zero-shot vs fine-tuned models")
+    fig.savefig(path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
 @torch.no_grad()
 def subtoken_ablation(model_id, sentences, max_length, batch_size, device):
     from transformers import AutoModelForTokenClassification, AutoTokenizer
@@ -331,6 +416,7 @@ def main():
     breakdown["errors"] = breakdown[ERROR_TYPES].sum(axis=1)
 
     comparison.to_csv(results_dir / "comparison.csv", float_format="%.4f")
+    config_table(results).to_csv(results_dir / "hyperparameters.csv")
     per_class.to_csv(results_dir / "per_class_f1.csv", float_format="%.4f")
     breakdown.to_csv(results_dir / "error_breakdown.csv")
     report_table = comparison[["test P", "test R", "test F1", "macro F1", "strict F1", "invalid transitions", "parameters (M)", "train min"]].copy()
@@ -364,6 +450,16 @@ def main():
         print(comparison)
         print(per_class)
         print(breakdown)
+
+    llm_results = [load_json(p) for p in sorted(results_dir.glob("llm_*.json"))]
+    if llm_results:
+        llm_table, n_sentences = llm_comparison(test, lookup_pred, predictions, llm_results)
+        llm_table.to_csv(results_dir / "llm_comparison.csv", float_format="%.4f")
+        with (results_dir / "comparison.md").open("a", encoding="utf-8") as f:
+            f.write(f"\n## LLM zero-shot vs fine-tuned models ({n_sentences} test sentences)\n\n" + markdown_table(llm_table) + "\n")
+        plot_llm(llm_table, n_sentences, figures_dir / "llm_vs_finetuned.png")
+        with pd.option_context("display.width", 200, "display.float_format", "{:.4f}".format):
+            print(llm_table)
 
     if args.ablation:
         device = get_device(args.device)

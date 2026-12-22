@@ -1,0 +1,7 @@
+model,encoder,output,max epochs,best epoch,batch,lr,CRF lr,weight decay,warmup,dropout,grad clip,max length,seed,HF Hub
+BiLSTM + softmax,"BiLSTM (100d emb, 128 hidden)",softmax,25,23,32,0.001,,0.0,0.0,0.5,5.0,,42,-
+BiLSTM + CRF,"BiLSTM (100d emb, 128 hidden)",CRF,25,22,32,0.001,0.01,0.0,0.0,0.5,5.0,,42,-
+DistilBERT + softmax,distilbert-base-cased,softmax,3,3,16,5e-05,,0.01,0.1,0.1,1.0,128,42,dariurs/dl-ner-distilbert-softmax
+DistilBERT + CRF,distilbert-base-cased,CRF,3,3,16,5e-05,0.01,0.01,0.1,0.1,1.0,128,42,dariurs/dl-ner-distilbert-crf
+BERT-base + softmax,bert-base-cased,softmax,3,3,16,5e-05,,0.01,0.1,0.1,1.0,128,42,dariurs/dl-ner-bert-softmax
+BERT-base + CRF,bert-base-cased,CRF,3,3,16,5e-05,0.01,0.01,0.1,0.1,1.0,128,42,dariurs/dl-ner-bert-crf

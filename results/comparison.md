@@ -33,3 +33,15 @@
 | DistilBERT + CRF | 9505 | 658 | 470 | 193 | 256 | 214 | 1791 |
 | BERT-base + softmax | 9475 | 603 | 493 | 196 | 315 | 246 | 1853 |
 | BERT-base + CRF | 9522 | 666 | 463 | 181 | 250 | 224 | 1784 |
+
+## LLM zero-shot vs fine-tuned models (300 test sentences)
+
+| model | F1 | macro F1 | F1 ignoring type | F1 overlapping span | tokens | API min |
+|---|---|---|---|---|---|---|
+| Lookup (most frequent tag) | 0.7125 | 0.4976 | 0.7813 | 0.8241 | nan | nan |
+| gemini-3.5-flash-lite (zero-shot) | 0.6759 | 0.5387 | 0.8053 | 0.7894 | 35047.0000 | 1.2141 |
+| gemini-3.8-flash (zero-shot) | 0.7207 | 0.5672 | 0.8241 | 0.8215 | 71579.0000 | 24.4917 |
+| BiLSTM + CRF | 0.8447 | 0.5971 | 0.9081 | 0.8896 | nan | nan |
+| DistilBERT + softmax | 0.8380 | 0.5911 | 0.9047 | 0.8876 | nan | nan |
+| DistilBERT + CRF | 0.8515 | 0.6010 | 0.9135 | 0.9017 | nan | nan |
+| BERT-base + CRF | 0.8505 | 0.5258 | 0.9127 | 0.9021 | nan | nan |

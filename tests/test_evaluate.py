@@ -49,3 +49,26 @@ def test_format_example_aligns_columns():
 def test_markdown_table():
     df = pd.DataFrame({"F1": [0.5]}, index=pd.Index(["m"], name="model"))
     assert markdown_table(df) == "| model | F1 |\n|---|---|\n| m | 0.5000 |"
+
+
+def test_lenient_scores_forgive_type_or_boundary():
+    from src.ner.evaluate import lenient_scores
+    true = [["B-geo", "O", "B-per", "I-per"]]
+    pred = [["B-gpe", "O", "O", "B-per"]]
+    scores = lenient_scores(true, pred)
+    assert scores["exact"] == 0.0
+    assert scores["untyped"] == 0.5
+    assert scores["overlap"] == 0.5
+
+
+def test_config_table_lists_trained_runs_only():
+    from src.ner.evaluate import config_table
+    results = {
+        "lookup_baseline": {"config": {"split_dir": "data/splits"}},
+        "distilbert_crf": {"best_epoch": 2, "config": {"model_name": "distilbert-base-cased", "epochs": 3, "batch_size": 16,
+                                                       "lr": 5e-5, "crf_lr": 1e-2, "seed": 42}},
+    }
+    table = config_table(results)
+    assert list(table.index) == ["DistilBERT + CRF"]
+    assert table.loc["DistilBERT + CRF", "CRF lr"] == 1e-2
+    assert table.loc["DistilBERT + CRF", "best epoch"] == 2

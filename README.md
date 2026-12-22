@@ -116,6 +116,8 @@ The individual steps are listed below.
 8. Evaluation and error analysis: compares all models on the same test set using the saved predictions in `models/<run>/test_predictions.json`
    (download `colab_outputs.zip` from the Colab notebook and unzip it in the repository root). Writes the comparison tables to `results/`
    (`comparison.md`, `comparison.csv`, `per_class_f1.csv`, `error_breakdown.csv`, `error_examples.md`) and the figures to `docs/figures/`.
+   When LLM results exist, it also compares them with the fine-tuned models on the same subset (`llm_comparison.csv`, `llm_vs_finetuned.png`)
+   and writes the hyperparameters of every run to `hyperparameters.csv`.
    `--ablation` also reloads the two softmax Transformers from the Hugging Face Hub and scores them at word level (first subtoken)
    and at subtoken level (all subtokens), saved in `results/subtoken_ablation.json` (about 8 minutes on CPU).
 
@@ -140,6 +142,9 @@ Further steps will be added as they are implemented.
 
 ## Results
 
+All results, figures and the error analysis are collected in [`notebooks/results.ipynb`](notebooks/results.ipynb)
+([open in Colab](https://colab.research.google.com/github/Darius762/dl-ner/blob/main/notebooks/results.ipynb)); it only reads `results/` and `docs/figures/`, so it runs without the data or a GPU.
+
 Test set (4,758 sentences), entity-level micro F1 (seqeval, conlleval mode), seed 42. Full tables in [`results/comparison.md`](results/comparison.md).
 
 | Model | Precision | Recall | F1 | Macro F1 | Invalid BIO transitions |
@@ -163,6 +168,8 @@ LLM zero-shot (extension 2), on a fixed subset of 300 test sentences (seed 42), 
 | Gemini 3.8 Flash, zero-shot | 0.7207 | 0.5672 |
 | BiLSTM + CRF | 0.8447 | 0.5971 |
 | DistilBERT + CRF | 0.8515 | 0.6010 |
+
+![LLM zero-shot vs fine-tuned](docs/figures/llm_vs_finetuned.png)
 
 ## Dashboard
 
